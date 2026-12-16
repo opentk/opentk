@@ -1035,21 +1035,21 @@ module Vector4 =
 
         [<Property>]
         let ``IsFinite returns the correct values`` (v1 : Vector4) =
-            let isNaN = Vector4.IsFinite(v1);
+            let isFinite = Vector4.IsFinite(v1);
 
-            Assert.Equal(isNaN.X, System.Single.IsFinite(v1.X));
-            Assert.Equal(isNaN.Y, System.Single.IsFinite(v1.Y));
-            Assert.Equal(isNaN.Z, System.Single.IsFinite(v1.Z));
-            Assert.Equal(isNaN.W, System.Single.IsFinite(v1.W));
+            Assert.Equal(isFinite.X, System.Single.IsFinite(v1.X));
+            Assert.Equal(isFinite.Y, System.Single.IsFinite(v1.Y));
+            Assert.Equal(isFinite.Z, System.Single.IsFinite(v1.Z));
+            Assert.Equal(isFinite.W, System.Single.IsFinite(v1.W));
 
         [<Property>]
         let ``IsInfinity returns the correct values`` (v1 : Vector4) =
-            let isNaN = Vector4.IsInfinity(v1);
+            let isInfinity = Vector4.IsInfinity(v1);
 
-            Assert.Equal(isNaN.X, System.Single.IsInfinity(v1.X));
-            Assert.Equal(isNaN.Y, System.Single.IsInfinity(v1.Y));
-            Assert.Equal(isNaN.Z, System.Single.IsInfinity(v1.Z));
-            Assert.Equal(isNaN.W, System.Single.IsInfinity(v1.W));
+            Assert.Equal(isInfinity.X, System.Single.IsInfinity(v1.X));
+            Assert.Equal(isInfinity.Y, System.Single.IsInfinity(v1.Y));
+            Assert.Equal(isInfinity.Z, System.Single.IsInfinity(v1.Z));
+            Assert.Equal(isInfinity.W, System.Single.IsInfinity(v1.W));
 
         [<Property>]
         let ``IsNaN returns the correct values`` (v1 : Vector4) =
@@ -1062,18 +1062,18 @@ module Vector4 =
 
         [<Property>]
         let ``IsNormal returns the correct values`` (v1 : Vector4) =
-            let isNaN = Vector4.IsNormal(v1);
+            let isNormal = Vector4.IsNormal(v1);
 
-            Assert.Equal(isNaN.X, System.Single.IsNormal(v1.X));
-            Assert.Equal(isNaN.Y, System.Single.IsNormal(v1.Y));
-            Assert.Equal(isNaN.Z, System.Single.IsNormal(v1.Z));
-            Assert.Equal(isNaN.W, System.Single.IsNormal(v1.W));
+            Assert.Equal(isNormal.X, System.Single.IsNormal(v1.X));
+            Assert.Equal(isNormal.Y, System.Single.IsNormal(v1.Y));
+            Assert.Equal(isNormal.Z, System.Single.IsNormal(v1.Z));
+            Assert.Equal(isNormal.W, System.Single.IsNormal(v1.W));
 
         [<Property>]
         let ``IsSubnormal returns the correct values`` (v1 : Vector4) =
-            let isNaN = Vector4.IsSubnormal(v1);
+            let isSubnormal = Vector4.IsSubnormal(v1);
 
-            Assert.Equal(isNaN.X, System.Single.IsSubnormal(v1.X));
-            Assert.Equal(isNaN.Y, System.Single.IsSubnormal(v1.Y));
-            Assert.Equal(isNaN.Z, System.Single.IsSubnormal(v1.Z));
-            Assert.Equal(isNaN.W, System.Single.IsSubnormal(v1.W));
+            Assert.Equal(isSubnormal.X, System.Single.IsSubnormal(v1.X));
+            Assert.Equal(isSubnormal.Y, System.Single.IsSubnormal(v1.Y));
+            Assert.Equal(isSubnormal.Z, System.Single.IsSubnormal(v1.Z));
+            Assert.Equal(isSubnormal.W, System.Single.IsSubnormal(v1.W));
