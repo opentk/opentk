@@ -675,6 +675,11 @@ namespace OpenTK.Mathematics
         {
             depthNear = Row3.Z / (Row2.Z - 1);
             depthFar = Row3.Z / (Row2.Z + 1);
+            // For infinite projection matrices we want to divide by -0 but -1 + 1 = 0 and not -0.
+            if (Row2.Z + 1 == 0)
+            {
+                depthFar = -depthFar;
+            }
             left = depthNear * (Row2.X - 1) / Row0.X;
             right = depthNear * (Row2.X + 1) / Row0.X;
             bottom = depthNear * (Row2.Y - 1) / Row1.Y;
@@ -695,6 +700,11 @@ namespace OpenTK.Mathematics
             aspect = Row1.Y / Row0.X;
             depthNear = Row3.Z / (Row2.Z - 1);
             depthFar = Row3.Z / (Row2.Z + 1);
+            // For infinite projection matrices we want to divide by -0 but -1 + 1 = 0 and not -0.
+            if (Row2.Z + 1 == 0)
+            {
+                depthFar = -depthFar;
+            }
         }
 
         /// <summary>
