@@ -484,7 +484,7 @@ module Matrix4 =
     module ``Extraction functions`` =
         //
         [<Property>]
-        let ``Matrix4.ExtractPerspectiveOffCenter returns what was passed to CreatePerspectiveOffCenter`` (rightLeft: Range, bottomTop: Range, nearFar : PositiveRange) =
+        let ``ExtractPerspectiveOffCenter returns what was passed to CreatePerspectiveOffCenter`` (rightLeft: Range, bottomTop: Range, nearFar : PositiveRange) =
             let right = rightLeft.Start
             let left = rightLeft.Stop
             let bottom = bottomTop.Start
@@ -509,7 +509,32 @@ module Matrix4 =
             Assert.ApproximatelyEqual(far, exFar)
 
         [<Property>]
-        let ``Matrix4.ExtractPerspectiveFieldOfView returns what was passed to CreatePerspectiveFieldOfView`` (AcuteAngle fovy, aspect: float32, nearFar : PositiveRange) =
+        let ``ExtractPerspectiveOffCenter with depthFar=PositiveInfinity returns what was passed to CreatePerspectiveOffCenter`` (rightLeft: Range, bottomTop: Range, nearFar : PositiveRange) =
+            let right = rightLeft.Start
+            let left = rightLeft.Stop
+            let bottom = bottomTop.Start
+            let top = bottomTop.Stop
+            let near = nearFar.Start
+            let far = infinityf
+            let A = Matrix4.CreatePerspectiveOffCenter(right, left, bottom, top, near, far)
+
+            let mutable exRight = 0.0f
+            let mutable exLeft = 0.0f
+            let mutable exBottom = 0.0f
+            let mutable exTop = 0.0f
+            let mutable exNear = 0.0f
+            let mutable exFar = 0.0f
+            A.ExtractPerspectiveOffCenter(&exRight, &exLeft, &exBottom, &exTop, &exNear, &exFar)
+
+            Assert.ApproximatelyEqual(right, exRight)
+            Assert.ApproximatelyEqual(left, exLeft)
+            Assert.ApproximatelyEqual(bottom, exBottom)
+            Assert.ApproximatelyEqual(top, exTop)
+            Assert.ApproximatelyEqual(near, exNear)
+            Assert.ApproximatelyEqual(far, exFar)
+
+        [<Property>]
+        let ``ExtractPerspectiveFieldOfView returns what was passed to CreatePerspectiveFieldOfView`` (AcuteAngle fovy, aspect: float32, nearFar : PositiveRange) =
             let fovy = MathHelper.Abs(fovy)
             let aspect = MathHelper.Abs(aspect)
             let near = nearFar.Start
@@ -528,7 +553,26 @@ module Matrix4 =
             Assert.ApproximatelyEqual(far, exFar)
         
         [<Property>]
-        let ``Matrix4.ExtractOrthographicOffCenter returns what was passed to CreateOrthographicOffCenter`` (rightLeft: Range, bottomTop: Range, nearFar : PositiveRange) =
+        let ``ExtractPerspectiveFieldOfView with depthFar=PositiveInfinity returns what was passed to CreatePerspectiveFieldOfView`` (AcuteAngle fovy, aspect: float32, nearFar : PositiveRange) =
+            let fovy = MathHelper.Abs(fovy)
+            let aspect = MathHelper.Abs(aspect)
+            let near = nearFar.Start
+            let far = infinityf
+            let A = Matrix4.CreatePerspectiveFieldOfView(fovy, aspect, near, far)
+
+            let mutable exFovy = 0.0f
+            let mutable exAspect = 0.0f
+            let mutable exNear = 0.0f
+            let mutable exFar = 0.0f
+            A.ExtractPerspectiveFieldOfView(&exFovy, &exAspect, &exNear, &exFar)
+
+            Assert.ApproximatelyEqual(fovy, exFovy)
+            Assert.ApproximatelyEqual(aspect, exAspect)
+            Assert.ApproximatelyEqual(near, exNear)
+            Assert.ApproximatelyEqual(far, exFar)
+
+        [<Property>]
+        let ``ExtractOrthographicOffCenter returns what was passed to CreateOrthographicOffCenter`` (rightLeft: Range, bottomTop: Range, nearFar : PositiveRange) =
             let right = rightLeft.Start
             let left = rightLeft.Stop
             let bottom = bottomTop.Start
@@ -553,7 +597,7 @@ module Matrix4 =
             Assert.ApproximatelyEqual(far, exFar);
 
         [<Property>]
-        let ``Matrix4.ExtractPerspectiveFieldOfView returns what was passed to CreateOrthographic`` (widthHeight: PositiveRange, nearFar : PositiveRange) =
+        let ``ExtractOrthographic returns what was passed to CreateOrthographic`` (widthHeight: PositiveRange, nearFar : PositiveRange) =
             let width = widthHeight.Start
             let height = widthHeight.Stop
             let near = nearFar.Start
@@ -572,7 +616,58 @@ module Matrix4 =
             Assert.ApproximatelyEqual(far, exFar);
 
         [<Property>]
-        let ``Matrix4.ExtractRotation returns the original quaternion`` (rotation: Quaternion) =
+        let ``ExtractRotation returns the original quaternion`` (rotation: Quaternion) =
             let m = Matrix4.CreateFromQuaternion(rotation)
             let exRotation = m.ExtractRotation();
             Assert.ApproximatelyEquivalent(rotation, exRotation);
+
+    [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
+    module ``Perspective matrices`` =
+        [<Property>]
+        let ``CreatePerspectiveOffCenter with depthFar=PositiveInfinity creates infinite far plane coefficients`` (nearFar: PositiveRange) =
+
+            let near = nearFar.Start
+
+            let matrix = Matrix4.CreatePerspectiveOffCenter(-1.0f, 1.0f, -1.0f, 1.0f, near, infinityf);
+
+            Assert.Equal(-1.0f, matrix.M33)
+            Assert.ApproximatelyEqual(-2.0f * near, matrix.M43)
+
+        [<Fact>]
+        let ``CreatePerspectiveFieldOfView with depthFar=PositiveInfinity approaches perspective with a large far plane`` () =
+            let fovy = MathHelper.PiOver2
+            let aspect = 16.0f / 9.0f
+            let near = 0.1f
+
+            let infinite = Matrix4.CreatePerspectiveFieldOfView(fovy, aspect, near, infinityf);
+
+            let finite = Matrix4.CreatePerspectiveFieldOfView(fovy, aspect, near, 1000000.0f);
+
+            let epsilon = 0.00001f
+
+            Assert.ApproximatelyEqualDelta(infinite.M33, finite.M33, epsilon)
+            Assert.ApproximatelyEqualDelta(infinite.M43, finite.M43, epsilon)
+
+        [<Fact>]
+        let ``CreatePerspectiveOffCenter throws when inputs are invalid`` () =
+            // depthNear = 0
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveOffCenter(-1.0f, 1.0f, -1.0f, 1.0f,  0.0f, 1.0f) |> ignore) |> ignore
+            // depthNear < 0
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveOffCenter(-1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f) |> ignore) |> ignore
+            // depthNear > depthFar
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveOffCenter(-1.0f, 1.0f, -1.0f, 1.0f, 10.0f, 1.0f) |> ignore) |> ignore
+
+        [<Fact>]
+        let ``CreatePerspectiveFieldOfView throws when inputs are invalid`` () =
+            // fovy = 0
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveFieldOfView(0.0f, 1.0f, 0.1f, 1.0f) |> ignore) |> ignore
+            // fovy > π
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveFieldOfView(MathHelper.Pi + 0.1f, 1.0f, 0.1f, 1.0f) |> ignore) |> ignore
+            // aspect = 0
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveFieldOfView(1.0f, 0.0f, 0.1f, 1.0f) |> ignore) |> ignore
+            // depthNear = 0
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveFieldOfView(1.0f, 1.0f,  0.0f, 1.0f) |> ignore) |> ignore
+            // depthNear < 0
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveFieldOfView(1.0f, 1.0f, -1.0f, 1.0f) |> ignore) |> ignore
+            // depthNear > depthFar
+            Assert.Throws<System.ArgumentOutOfRangeException>(fun () -> Matrix4.CreatePerspectiveFieldOfView(1.0f, 1.0f, 10.0f, 1.0f) |> ignore) |> ignore
