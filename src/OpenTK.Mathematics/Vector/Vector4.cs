@@ -1052,6 +1052,81 @@ namespace OpenTK.Mathematics
         }
 
         /// <summary>
+        /// Determines whether the specified vector values are finite (zero, subnormal, or normal).
+        /// </summary>
+        /// <param name="v">A vector.</param>
+        /// <returns><see langword="true"/> if the element is finite (zero, subnormal, or normal), <see langword="false"/> otherwise.</returns>
+        public static Vector4b IsFinite(Vector4 v)
+        {
+            Vector4b res;
+            res.X = float.IsFinite(v.X);
+            res.Y = float.IsFinite(v.Y);
+            res.Z = float.IsFinite(v.Z);
+            res.W = float.IsFinite(v.W);
+            return res;
+        }
+
+        /// <summary>
+        /// Determines whether the specified vector values are positive or negative infinity.
+        /// </summary>
+        /// <param name="v">A vector.</param>
+        /// <returns><see langword="true"/> if the element is positive or negative infinity, <see langword="false"/> otherwise.</returns>
+        public static Vector4b IsInfinity(Vector4 v)
+        {
+            Vector4b res;
+            res.X = float.IsInfinity(v.X);
+            res.Y = float.IsInfinity(v.Y);
+            res.Z = float.IsInfinity(v.Z);
+            res.W = float.IsInfinity(v.W);
+            return res;
+        }
+
+        /// <summary>
+        /// Determines whether the specified vector values are not a number (<see cref="float.NaN"/>).
+        /// </summary>
+        /// <param name="v">A vector.</param>
+        /// <returns><see langword="true"/> if the element is not a number (<see cref="float.NaN"/>), <see langword="false"/> otherwise.</returns>
+        public static Vector4b IsNaN(Vector4 v)
+        {
+            Vector4b res;
+            res.X = float.IsNaN(v.X);
+            res.Y = float.IsNaN(v.Y);
+            res.Z = float.IsNaN(v.Z);
+            res.W = float.IsNaN(v.W);
+            return res;
+        }
+
+        /// <summary>
+        /// Determines whether the specified vector values are normal (finite, but not zero or subnormal).
+        /// </summary>
+        /// <param name="v">A vector.</param>
+        /// <returns><see langword="true"/> if the element is normal (finite, but not zero or subnormal), <see langword="false"/> otherwise.</returns>
+        public static Vector4b IsNormal(Vector4 v)
+        {
+            Vector4b res;
+            res.X = float.IsNormal(v.X);
+            res.Y = float.IsNormal(v.Y);
+            res.Z = float.IsNormal(v.Z);
+            res.W = float.IsNormal(v.W);
+            return res;
+        }
+
+        /// <summary>
+        /// Determines whether the specified vector values are subnormal (finite, but not zero or normal).
+        /// </summary>
+        /// <param name="v">A vector.</param>
+        /// <returns><see langword="true"/> if the element is subnormal (finite, but not zero or normal), <see langword="false"/> otherwise.</returns>
+        public static Vector4b IsSubnormal(Vector4 v)
+        {
+            Vector4b res;
+            res.X = float.IsSubnormal(v.X);
+            res.Y = float.IsSubnormal(v.Y);
+            res.Z = float.IsSubnormal(v.Z);
+            res.W = float.IsSubnormal(v.W);
+            return res;
+        }
+
+        /// <summary>
         /// Returns a new vector that is the linear blend of the 2 given vectors.
         /// </summary>
         /// <param name="a">First input vector.</param>
@@ -1217,6 +1292,68 @@ namespace OpenTK.Mathematics
             result.Y = MathF.Pow(a.Y, 1 - t) * MathF.Pow(b.Y, t);
             result.Z = MathF.Pow(a.Z, 1 - t) * MathF.Pow(b.Z, t);
             result.W = MathF.Pow(a.W, 1 - t) * MathF.Pow(b.W, t);
+        }
+
+        /// <summary>
+        /// Returns the element-wise value of a step function located at <c><paramref name="edge"/>[i]</c> evaluated at <c><paramref name="x"/>[i]</c>.
+        /// </summary>
+        /// <param name="edge">The location of the step.</param>
+        /// <param name="x">The input value.</param>
+        /// <returns>0.0 if <c><paramref name="x"/>[i] &lt; <paramref name="edge"/>[i]</c>, 1.0 otherwise.</returns>
+        public static Vector4 Step(Vector4 edge, Vector4 x)
+        {
+            Vector4 res;
+            res.X = MathHelper.Step(edge.X, x.X);
+            res.Y = MathHelper.Step(edge.Y, x.Y);
+            res.Z = MathHelper.Step(edge.Z, x.Z);
+            res.W = MathHelper.Step(edge.W, x.W);
+            return res;
+        }
+
+        /// <summary>
+        /// Returns the element-wise value of a step function located at <c><paramref name="edge"/>[i]</c> evaluated at <c><paramref name="x"/>[i]</c>.
+        /// </summary>
+        /// <param name="edge">The location of the step.</param>
+        /// <param name="x">The input value.</param>
+        /// <param name="res">0.0 if <c><paramref name="x"/>[i] &lt; <paramref name="edge"/>[i]</c>, 1.0 otherwise.</param>
+        public static void Step(in Vector4 edge, in Vector4 x, out Vector4 res)
+        {
+            res.X = MathHelper.Step(edge.X, x.X);
+            res.Y = MathHelper.Step(edge.Y, x.Y);
+            res.Z = MathHelper.Step(edge.Z, x.Z);
+            res.W = MathHelper.Step(edge.W, x.W);
+        }
+
+        /// <summary>
+        /// Returns the element-wise result of the smoothstep function at <c><paramref name="x"/>[i]</c> with edges <c><paramref name="edge0"/>[i]</c> and <c><paramref name="edge1"/>[i]</c>.
+        /// </summary>
+        /// <param name="edge0">The lower edge of the smoothstep function.</param>
+        /// <param name="edge1">The upper edge of the smoothstep function.</param>
+        /// <param name="x">The value used for interpolation.</param>
+        /// <returns>0.0 if <c><paramref name="x"/>[i]</c> &lt; <c><paramref name="edge0"/>[i]</c>, 1.0 if <c><paramref name="x"/>[i]</c> &gt; <c><paramref name="edge1"/>[i]</c>, or a value between 0.0 and 1.0 if <c><paramref name="x"/>[i]</c> is inbetween.</returns>
+        public static Vector4 Smoothstep(Vector4 edge0, Vector4 edge1, Vector4 x)
+        {
+            Vector4 res;
+            res.X = MathHelper.Smoothstep(edge0.X, edge1.X, x.X);
+            res.Y = MathHelper.Smoothstep(edge0.Y, edge1.Y, x.Y);
+            res.Z = MathHelper.Smoothstep(edge0.Z, edge1.Z, x.Z);
+            res.W = MathHelper.Smoothstep(edge0.W, edge1.W, x.W);
+            return res;
+        }
+
+        /// <summary>
+        /// Returns the element-wise result of the smoothstep function at <c><paramref name="x"/>[i]</c> with edges <c><paramref name="edge0"/>[i]</c> and <c><paramref name="edge1"/>[i]</c>.
+        /// </summary>
+        /// <param name="edge0">The lower edge of the smoothstep function.</param>
+        /// <param name="edge1">The upper edge of the smoothstep function.</param>
+        /// <param name="x">The value used for interpolation.</param>
+        /// <param name="res">0.0 if <c><paramref name="x"/>[i]</c> &lt; <c><paramref name="edge0"/>[i]</c>, 1.0 if <c><paramref name="x"/>[i]</c> &gt; <c><paramref name="edge1"/>[i]</c>, or a value between 0.0 and 1.0 if <c><paramref name="x"/>[i]</c> is inbetween.</param>
+        public static void Smoothstep(in Vector4 edge0, in Vector4 edge1, in Vector4 x, out Vector4 res)
+        {
+            res.X = MathHelper.Smoothstep(edge0.X, edge1.X, x.X);
+            res.Y = MathHelper.Smoothstep(edge0.Y, edge1.Y, x.Y);
+            res.Z = MathHelper.Smoothstep(edge0.Z, edge1.Z, x.Z);
+            res.W = MathHelper.Smoothstep(edge0.W, edge1.W, x.W);
         }
 
         /// <summary>

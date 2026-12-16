@@ -121,6 +121,7 @@ namespace OpenTK.Mathematics
         /// Returns <see langword="true"/> if all components of the vector are <see langword="true"/>, <see langword="false"/> otherwise.
         /// </summary>
         /// <returns>If all of the components of the vector were <see langword="true"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool All()
         {
             return X && Y;
@@ -130,6 +131,7 @@ namespace OpenTK.Mathematics
         /// Returns <see langword="true"/> if any component of the vector is <see langword="true"/>, <see langword="false"/> otherwise.
         /// </summary>
         /// <returns>If any of the components of the vector were <see langword="true"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool Any()
         {
             return X || Y;
