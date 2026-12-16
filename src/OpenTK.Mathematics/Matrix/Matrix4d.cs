@@ -1133,14 +1133,7 @@ namespace OpenTK.Mathematics
         /// <param name="depthNear">The near edge of the projection volume.</param>
         /// <param name="depthFar">The far edge of the projection volume.</param>
         /// <param name="result">The resulting Matrix4d instance.</param>
-        public static void CreateOrthographic
-        (
-            double width,
-            double height,
-            double depthNear,
-            double depthFar,
-            out Matrix4d result
-        )
+        public static void CreateOrthographic(double width, double height, double depthNear, double depthFar, out Matrix4d result)
         {
             CreateOrthographicOffCenter(-width / 2, width / 2, -height / 2, height / 2, depthNear, depthFar, out result);
         }
@@ -1170,16 +1163,7 @@ namespace OpenTK.Mathematics
         /// <param name="depthNear">The near edge of the projection volume.</param>
         /// <param name="depthFar">The far edge of the projection volume.</param>
         /// <param name="result">The resulting Matrix4d instance.</param>
-        public static void CreateOrthographicOffCenter
-        (
-            double left,
-            double right,
-            double bottom,
-            double top,
-            double depthNear,
-            double depthFar,
-            out Matrix4d result
-        )
+        public static void CreateOrthographicOffCenter(double left, double right, double bottom, double top, double depthNear, double depthFar, out Matrix4d result)
         {
             var invRL = 1 / (right - left);
             var invTB = 1 / (top - bottom);
@@ -1209,15 +1193,7 @@ namespace OpenTK.Mathematics
         /// <param name="depthFar">The far edge of the projection volume.</param>
         /// <returns>The resulting Matrix4d instance.</returns>
         [Pure]
-        public static Matrix4d CreateOrthographicOffCenter
-        (
-            double left,
-            double right,
-            double bottom,
-            double top,
-            double depthNear,
-            double depthFar
-        )
+        public static Matrix4d CreateOrthographicOffCenter(double left, double right, double bottom, double top, double depthNear, double depthFar)
         {
             CreateOrthographicOffCenter(left, right, bottom, top, depthNear, depthFar, out Matrix4d result);
             return result;
@@ -1226,6 +1202,9 @@ namespace OpenTK.Mathematics
         /// <summary>
         /// Creates a perspective projection matrix.
         /// </summary>
+        /// <remarks>
+        /// <paramref name="depthFar"/> is allowed to be <see cref="float.PositiveInfinity"/> which will create an "infinite" far plane where infinite depth values map to 1.0 after projection.
+        /// </remarks>
         /// <param name="fovy">Angle of the field of view in the y direction (in radians).</param>
         /// <param name="aspect">Aspect ratio of the view (width / height).</param>
         /// <param name="depthNear">Distance to the near clip plane.</param>
@@ -1241,14 +1220,7 @@ namespace OpenTK.Mathematics
         ///  <item>depthNear is larger than depthFar</item>
         ///  </list>
         /// </exception>
-        public static void CreatePerspectiveFieldOfView
-        (
-            double fovy,
-            double aspect,
-            double depthNear,
-            double depthFar,
-            out Matrix4d result
-        )
+        public static void CreatePerspectiveFieldOfView(double fovy, double aspect, double depthNear, double depthFar, out Matrix4d result)
         {
             if (fovy <= 0 || fovy > Math.PI)
             {
@@ -1279,54 +1251,11 @@ namespace OpenTK.Mathematics
         }
 
         /// <summary>
-        /// Creates an infinite perspective projection matrix.
-        /// </summary>
-        /// <param name="fovy">Angle of the field of view in the y direction (in radians).</param>
-        /// <param name="aspect">Aspect ratio of the view (width / height).</param>
-        /// <param name="depthNear">Distance to the near clip plane.</param>
-        /// <param name="result">A projection matrix that transforms camera space to raster space.</param>
-        /// <exception cref="System.ArgumentOutOfRangeException">
-        /// Thrown under the following conditions:
-        ///  <list type="bullet">
-        ///  <item>fovy is zero, less than or equal to zero or larger than Math.PI</item>
-        ///  <item>aspect is negative or zero</item>
-        ///  <item>depthNear is negative or zero</item>
-        ///  </list>
-        /// </exception>
-        public static void CreateInfinitePerspectiveFieldOfView
-        (
-            float fovy,
-            float aspect,
-            float depthNear,
-            out Matrix4d result
-        )
-        {
-            if (fovy <= 0 || fovy > MathF.PI)
-            {
-                throw new ArgumentOutOfRangeException(nameof(fovy), fovy, "Fovy must be in the range (0, PI].");
-            }
-
-            if (aspect <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(aspect), aspect, "Aspect cannot be negative or zero.");
-            }
-
-            if (depthNear <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(depthNear), depthNear, "depthNear cannot be negative or zero.");
-            }
-
-            float maxY = depthNear * MathF.Tan(0.5f * fovy);
-            float minY = -maxY;
-            float minX = minY * aspect;
-            float maxX = maxY * aspect;
-
-            CreateInfinitePerspectiveOffCenter(minX, maxX, minY, maxY, depthNear, out result);
-        }
-
-        /// <summary>
         /// Creates a perspective projection matrix.
         /// </summary>
+        /// <remarks>
+        /// <paramref name="depthFar"/> is allowed to be <see cref="float.PositiveInfinity"/> which will create an "infinite" far plane where infinite depth values map to 1.0 after projection.
+        /// </remarks>
         /// <param name="fovy">Angle of the field of view in the y direction (in radians).</param>
         /// <param name="aspect">Aspect ratio of the view (width / height).</param>
         /// <param name="depthNear">Distance to the near clip plane.</param>
@@ -1350,30 +1279,11 @@ namespace OpenTK.Mathematics
         }
 
         /// <summary>
-        /// Creates a perspective projection matrix.
-        /// </summary>
-        /// <param name="fovy">Angle of the field of view in the y direction (in radians).</param>
-        /// <param name="aspect">Aspect ratio of the view (width / height).</param>
-        /// <param name="depthNear">Distance to the near clip plane.</param>
-        /// <returns>A projection matrix that transforms camera space to raster space.</returns>
-        /// <exception cref="System.ArgumentOutOfRangeException">
-        /// Thrown under the following conditions:
-        ///  <list type="bullet">
-        ///  <item>fovy is zero, less than zero or larger than Math.PI</item>
-        ///  <item>aspect is negative or zero</item>
-        ///  <item>depthNear is negative or zero</item>
-        ///  </list>
-        /// </exception>
-        [Pure]
-        public static Matrix4d CreateInfinitePerspectiveFieldOfView(float fovy, float aspect, float depthNear)
-        {
-            CreateInfinitePerspectiveFieldOfView(fovy, aspect, depthNear, out Matrix4d result);
-            return result;
-        }
-
-        /// <summary>
         /// Creates an perspective projection matrix.
         /// </summary>
+        /// <remarks>
+        /// <paramref name="depthFar"/> is allowed to be <see cref="float.PositiveInfinity"/> which will create an "infinite" far plane where infinite depth values map to 1.0 after projection.
+        /// </remarks>
         /// <param name="left">Left edge of the view frustum.</param>
         /// <param name="right">Right edge of the view frustum.</param>
         /// <param name="bottom">Bottom edge of the view frustum.</param>
@@ -1389,16 +1299,7 @@ namespace OpenTK.Mathematics
         ///  <item>depthNear is larger than depthFar</item>
         ///  </list>
         /// </exception>
-        public static void CreatePerspectiveOffCenter
-        (
-            double left,
-            double right,
-            double bottom,
-            double top,
-            double depthNear,
-            double depthFar,
-            out Matrix4d result
-        )
+        public static void CreatePerspectiveOffCenter(double left, double right, double bottom, double top, double depthNear, double depthFar, out Matrix4d result)
         {
             if (depthNear <= 0)
             {
@@ -1419,71 +1320,21 @@ namespace OpenTK.Mathematics
             var y = 2.0 * depthNear / (top - bottom);
             var a = (right + left) / (right - left);
             var b = (top + bottom) / (top - bottom);
-            var c = -(depthFar + depthNear) / (depthFar - depthNear);
-            var d = -(2.0 * depthFar * depthNear) / (depthFar - depthNear);
+            var c = double.IsPositiveInfinity(depthFar) ? -1.0 : -(depthFar + depthNear) / (depthFar - depthNear);
+            var d = double.IsPositiveInfinity(depthFar) ? -2.0 * depthNear : -(2.0 * depthFar * depthNear) / (depthFar - depthNear);
 
-#pragma warning disable SA1117 // Parameters should be on same line or separate lines
-            result = new Matrix4d
-            (
-                x, 0, 0, 0,
-                0, y, 0, 0,
-                a, b, c, -1,
-                0, 0, d, 0
-            );
-#pragma warning restore SA1117 // Parameters should be on same line or separate lines
-        }
-
-        /// <summary>
-        /// Creates an infinite perspective projection matrix.
-        /// </summary>
-        /// <param name="left">Left edge of the view frustum.</param>
-        /// <param name="right">Right edge of the view frustum.</param>
-        /// <param name="bottom">Bottom edge of the view frustum.</param>
-        /// <param name="top">Top edge of the view frustum.</param>
-        /// <param name="depthNear">Distance to the near clip plane.</param>
-        /// <param name="result">A projection matrix that transforms camera space to raster space.</param>
-        /// <exception cref="System.ArgumentOutOfRangeException">
-        /// Thrown under the following conditions:
-        ///  <list type="bullet">
-        ///  <item>depthNear is negative or zero</item>
-        ///  </list>
-        /// </exception>
-        public static void CreateInfinitePerspectiveOffCenter
-        (
-            double left,
-            double right,
-            double bottom,
-            double top,
-            double depthNear,
-            out Matrix4d result
-        )
-        {
-            if (depthNear <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(depthNear), depthNear, "depthNear cannot be negative or zero.");
-            }
-
-            var x = 2.0 * depthNear / (right - left);
-            var y = 2.0 * depthNear / (top - bottom);
-            var a = (right + left) / (right - left);
-            var b = (top + bottom) / (top - bottom);
-            var c = -1.0f;
-            var d = -2.0 * depthNear;
-
-#pragma warning disable SA1117 // Parameters should be on same line or separate lines
-            result = new Matrix4d
-            (
-                x, 0, 0, 0,
-                0, y, 0, 0,
-                a, b, c, -1,
-                0, 0, d, 0
-            );
-#pragma warning restore SA1117 // Parameters should be on same line or separate lines
+            result.Row0 = (x, 0, 0,  0);
+            result.Row1 = (0, y, 0,  0);
+            result.Row2 = (a, b, c, -1);
+            result.Row3 = (0, 0, d,  0);
         }
 
         /// <summary>
         /// Creates an perspective projection matrix.
         /// </summary>
+        /// <remarks>
+        /// <paramref name="depthFar"/> is allowed to be <see cref="float.PositiveInfinity"/> which will create an "infinite" far plane where infinite depth values map to 1.0 after projection.
+        /// </remarks>
         /// <param name="left">Left edge of the view frustum.</param>
         /// <param name="right">Right edge of the view frustum.</param>
         /// <param name="bottom">Bottom edge of the view frustum.</param>
@@ -1500,15 +1351,7 @@ namespace OpenTK.Mathematics
         ///  </list>
         /// </exception>
         [Pure]
-        public static Matrix4d CreatePerspectiveOffCenter
-        (
-            double left,
-            double right,
-            double bottom,
-            double top,
-            double depthNear,
-            double depthFar
-        )
+        public static Matrix4d CreatePerspectiveOffCenter(double left, double right, double bottom, double top, double depthNear, double depthFar)
         {
             CreatePerspectiveOffCenter(left, right, bottom, top, depthNear, depthFar, out Matrix4d result);
             return result;
@@ -1722,18 +1565,8 @@ namespace OpenTK.Mathematics
         /// </param>
         /// <returns>A Matrix4 that transforms world space to camera space.</returns>
         [Pure]
-        public static Matrix4d LookAt
-        (
-            double eyeX,
-            double eyeY,
-            double eyeZ,
-            double targetX,
-            double targetY,
-            double targetZ,
-            double upX,
-            double upY,
-            double upZ
-        )
+        [Obsolete("Use LookAt(Vector3d, Vector3d, Vector3d) overload instead.")]
+        public static Matrix4d LookAt(double eyeX, double eyeY, double eyeZ, double targetX, double targetY, double targetZ, double upX, double upY, double upZ)
         {
             return LookAt
             (
