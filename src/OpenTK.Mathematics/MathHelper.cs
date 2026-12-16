@@ -725,6 +725,7 @@ namespace OpenTK.Mathematics
         /// <param name="edge">The location of the step.</param>
         /// <param name="x">The input value.</param>
         /// <returns>0.0 if <c><paramref name="x"/> &lt; <paramref name="edge"/></c>, 1.0 otherwise.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Step(float edge, float x) => x < edge ? 0.0f : 1.0f;
 
         /// <summary>
@@ -733,6 +734,7 @@ namespace OpenTK.Mathematics
         /// <param name="edge">The location of the step.</param>
         /// <param name="x">The input value.</param>
         /// <returns>0.0 if <c><paramref name="x"/> &lt; <paramref name="edge"/></c>, 1.0 otherwise.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Step(double edge, double x) => x < edge ? 0.0 : 1.0;
 
         /// <summary>

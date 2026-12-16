@@ -567,6 +567,25 @@ module Vector3 =
             Assert.ApproximatelyEquivalent(Vector3.Abs(b), d);
 
     [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
+    module ``Step functions`` =
+        [<Property>]
+        let ``Step returns values between 0 and 1``(edge: Vector3, x: Vector3) =
+            let v = Vector3.Step(edge, x);
+            let zero = Vector3.Zero;
+            let one = Vector3.One;
+            Assert.True(Vector3.GreaterThanOrEqual(&v, &zero).All());
+            Assert.True(Vector3.LessThanOrEqual(&v, &one).All());
+
+        [<Property>]
+        let ``Smoothstep returns values between 0 and 1``(edge0: Vector3, edge1: Vector3, x: Vector3) =
+            let v = Vector3.Smoothstep(edge0, edge1, x);
+            let zero = Vector3.Zero;
+            let one = Vector3.One
+            
+            Assert.True(Vector3b.Or(Vector3.op_GreaterThanOrEqual(v, zero), Vector3.IsNaN(v)).All());
+            Assert.True(Vector3b.Or(Vector3.op_LessThanOrEqual(v, one), Vector3.IsNaN(v)).All());
+
+    [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
     module ``Vector products`` =
         //
         [<Property>]
@@ -862,3 +881,43 @@ module Vector3 =
             Assert.Equal(le.X, xle)
             Assert.Equal(le.Y, yle)
             Assert.Equal(le.Z, zle)
+
+        [<Property>]
+        let ``IsFinite returns the correct values`` (v1 : Vector3) =
+            let isNaN = Vector3.IsFinite(v1);
+
+            Assert.Equal(isNaN.X, System.Single.IsFinite(v1.X));
+            Assert.Equal(isNaN.Y, System.Single.IsFinite(v1.Y));
+            Assert.Equal(isNaN.Z, System.Single.IsFinite(v1.Z));
+
+        [<Property>]
+        let ``IsInfinity returns the correct values`` (v1 : Vector3) =
+            let isNaN = Vector3.IsInfinity(v1);
+
+            Assert.Equal(isNaN.X, System.Single.IsInfinity(v1.X));
+            Assert.Equal(isNaN.Y, System.Single.IsInfinity(v1.Y));
+            Assert.Equal(isNaN.Z, System.Single.IsInfinity(v1.Z));
+
+        [<Property>]
+        let ``IsNaN returns the correct values`` (v1 : Vector3) =
+            let isNaN = Vector3.IsNaN(v1);
+
+            Assert.Equal(isNaN.X, System.Single.IsNaN(v1.X));
+            Assert.Equal(isNaN.Y, System.Single.IsNaN(v1.Y));
+            Assert.Equal(isNaN.Z, System.Single.IsNaN(v1.Z));
+
+        [<Property>]
+        let ``IsNormal returns the correct values`` (v1 : Vector3) =
+            let isNaN = Vector3.IsNormal(v1);
+
+            Assert.Equal(isNaN.X, System.Single.IsNormal(v1.X));
+            Assert.Equal(isNaN.Y, System.Single.IsNormal(v1.Y));
+            Assert.Equal(isNaN.Z, System.Single.IsNormal(v1.Z));
+
+        [<Property>]
+        let ``IsSubnormal returns the correct values`` (v1 : Vector3) =
+            let isNaN = Vector3.IsSubnormal(v1);
+
+            Assert.Equal(isNaN.X, System.Single.IsSubnormal(v1.X));
+            Assert.Equal(isNaN.Y, System.Single.IsSubnormal(v1.Y));
+            Assert.Equal(isNaN.Z, System.Single.IsSubnormal(v1.Z));

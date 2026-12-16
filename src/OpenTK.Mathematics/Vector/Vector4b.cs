@@ -214,6 +214,7 @@ namespace OpenTK.Mathematics
         /// </summary>
         /// <param name="vector">The vector to check if all components are <see langword="true"/>.</param>
         /// <returns>If all of the components of the vector were <see langword="true"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool All(Vector4b vector)
         {
             return vector.X && vector.Y && vector.Z && vector.W;
@@ -224,6 +225,7 @@ namespace OpenTK.Mathematics
         /// </summary>
         /// <param name="vector">The vector to check if any components are <see langword="true"/>.</param>
         /// <returns>If any of the components of the vector were <see langword="true"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Any(Vector4b vector)
         {
             return vector.X || vector.Y || vector.Z || vector.W;
