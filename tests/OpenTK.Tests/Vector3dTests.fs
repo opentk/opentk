@@ -2,6 +2,7 @@ namespace OpenTK.Tests
 
 open Xunit
 open FsCheck.Xunit
+open System
 open OpenTK.Mathematics
 
 module Vector3d =
@@ -91,3 +92,74 @@ module Vector3d =
 
             Assert.Equal(r1, r2)
             Assert.Equal(r2, r3)
+
+    [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
+    module Clamping =
+        //
+        [<Property>]
+        let ``Clamping one vector between two other vectors clamps all components between corresponding components`` (a : Vector3d, b : Vector3d, w : Vector3d) =
+            let res = Vector3d.Clamp(w, a, b)
+
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+            let expZ = min (max w.Z a.Z) b.Z
+
+            Assert.Equal(expX, res.X)
+            Assert.Equal(expY, res.Y)
+            Assert.Equal(expZ, res.Z)
+
+        [<Property>]
+        let ``Clamping one vector between two other vectors by reference clamps all components between corresponding components`` (a : Vector3d, b : Vector3d, w : Vector3d) =
+            let res = Vector3d.Clamp(&w, &a, &b)
+
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+            let expZ = min (max w.Z a.Z) b.Z
+
+            Assert.Equal(expX, res.X)
+            Assert.Equal(expY, res.Y)
+            Assert.Equal(expZ, res.Z)
+
+        [<Fact>]
+        let ``Clamping propagates NaN from any argument`` () =
+            let nan = Vector3d(Double.NaN)
+            let zero = Vector3d.Zero
+            let one = Vector3d.One
+
+            let nanValue = Vector3d.Clamp(nan, zero, one)
+            let nanMin = Vector3d.Clamp(zero, nan, one)
+            let nanMax = Vector3d.Clamp(zero, zero, nan)
+
+            Assert.True(Double.IsNaN(nanValue.X))
+            Assert.True(Double.IsNaN(nanValue.Y))
+            Assert.True(Double.IsNaN(nanValue.Z))
+
+            Assert.True(Double.IsNaN(nanMin.X))
+            Assert.True(Double.IsNaN(nanMin.Y))
+            Assert.True(Double.IsNaN(nanMin.Z))
+
+            Assert.True(Double.IsNaN(nanMax.X))
+            Assert.True(Double.IsNaN(nanMax.Y))
+            Assert.True(Double.IsNaN(nanMax.Z))
+
+        [<Fact>]
+        let ``Clamping by reference propagates NaN from any argument`` () =
+            let nan = Vector3d(Double.NaN)
+            let zero = Vector3d.Zero
+            let one = Vector3d.One
+
+            let nanValue = Vector3d.Clamp(&nan, &zero, &one)
+            let nanMin = Vector3d.Clamp(&zero, &nan, &one)
+            let nanMax = Vector3d.Clamp(&zero, &zero, &nan)
+
+            Assert.True(Double.IsNaN(nanValue.X))
+            Assert.True(Double.IsNaN(nanValue.Y))
+            Assert.True(Double.IsNaN(nanValue.Z))
+
+            Assert.True(Double.IsNaN(nanMin.X))
+            Assert.True(Double.IsNaN(nanMin.Y))
+            Assert.True(Double.IsNaN(nanMin.Z))
+
+            Assert.True(Double.IsNaN(nanMax.X))
+            Assert.True(Double.IsNaN(nanMax.Y))
+            Assert.True(Double.IsNaN(nanMax.Z))

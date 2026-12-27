@@ -764,9 +764,9 @@ module Vector3 =
         let ``Clamping one vector between two other vectors clamps all components between corresponding components`` (a : Vector3, b : Vector3, w : Vector3) =
             let res = Vector3.Clamp(w, a, b)
 
-            let expX = if w.X < a.X then a.X else if w.X > b.X then b.X else w.X
-            let expY = if w.Y < a.Y then a.Y else if w.Y > b.Y then b.Y else w.Y
-            let expZ = if w.Z < a.Z then a.Z else if w.Z > b.Z then b.Z else w.Z
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+            let expZ = min (max w.Z a.Z) b.Z
 
             Assert.Equal(expX, res.X)
             Assert.Equal(expY, res.Y)
@@ -776,13 +776,57 @@ module Vector3 =
         let ``Clamping one vector between two other vectors by reference clamps all components between corresponding components`` (a : Vector3, b : Vector3, w : Vector3) =
             let res = Vector3.Clamp(&w, &a, &b)
 
-            let expX = if w.X < a.X then a.X else if w.X > b.X then b.X else w.X
-            let expY = if w.Y < a.Y then a.Y else if w.Y > b.Y then b.Y else w.Y
-            let expZ = if w.Z < a.Z then a.Z else if w.Z > b.Z then b.Z else w.Z
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+            let expZ = min (max w.Z a.Z) b.Z
 
             Assert.Equal(expX, res.X)
             Assert.Equal(expY, res.Y)
             Assert.Equal(expZ, res.Z)
+
+        [<Fact>]
+        let ``Clamping propagates NaN from any argument`` () =
+            let nan = Vector3(Single.NaN)
+            let zero = Vector3.Zero
+            let one = Vector3.One
+
+            let nanValue = Vector3.Clamp(nan, zero, one)
+            let nanMin = Vector3.Clamp(zero, nan, one)
+            let nanMax = Vector3.Clamp(zero, zero, nan)
+
+            Assert.True(Single.IsNaN(nanValue.X))
+            Assert.True(Single.IsNaN(nanValue.Y))
+            Assert.True(Single.IsNaN(nanValue.Z))
+
+            Assert.True(Single.IsNaN(nanMin.X))
+            Assert.True(Single.IsNaN(nanMin.Y))
+            Assert.True(Single.IsNaN(nanMin.Z))
+
+            Assert.True(Single.IsNaN(nanMax.X))
+            Assert.True(Single.IsNaN(nanMax.Y))
+            Assert.True(Single.IsNaN(nanMax.Z))
+
+        [<Fact>]
+        let ``Clamping by reference propagates NaN from any argument`` () =
+            let nan = Vector3(Single.NaN)
+            let zero = Vector3.Zero
+            let one = Vector3.One
+
+            let nanValue = Vector3.Clamp(&nan, &zero, &one)
+            let nanMin = Vector3.Clamp(&zero, &nan, &one)
+            let nanMax = Vector3.Clamp(&zero, &zero, &nan)
+
+            Assert.True(Single.IsNaN(nanValue.X))
+            Assert.True(Single.IsNaN(nanValue.Y))
+            Assert.True(Single.IsNaN(nanValue.Z))
+
+            Assert.True(Single.IsNaN(nanMin.X))
+            Assert.True(Single.IsNaN(nanMin.Y))
+            Assert.True(Single.IsNaN(nanMin.Z))
+
+            Assert.True(Single.IsNaN(nanMax.X))
+            Assert.True(Single.IsNaN(nanMax.Y))
+            Assert.True(Single.IsNaN(nanMax.Z))
 
     [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
     module ``Unit vectors``=

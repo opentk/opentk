@@ -694,6 +694,7 @@ namespace OpenTK.Mathematics
 
         /// <summary>
         /// Clamp a vector to the given minimum and maximum vectors.
+        /// Any NaN inputs are propagated.
         /// </summary>
         /// <param name="vec">Input vector.</param>
         /// <param name="min">Minimum vector.</param>
@@ -702,13 +703,14 @@ namespace OpenTK.Mathematics
         [Pure]
         public static Vector2 Clamp(Vector2 vec, Vector2 min, Vector2 max)
         {
-            vec.X = vec.X < min.X ? min.X : vec.X > max.X ? max.X : vec.X;
-            vec.Y = vec.Y < min.Y ? min.Y : vec.Y > max.Y ? max.Y : vec.Y;
+            vec.X = float.Min(float.Max(vec.X, min.X), max.X);
+            vec.Y = float.Min(float.Max(vec.Y, min.Y), max.Y);
             return vec;
         }
 
         /// <summary>
         /// Clamp a vector to the given minimum and maximum vectors.
+        /// Any NaN inputs are propagated.
         /// </summary>
         /// <param name="vec">Input vector.</param>
         /// <param name="min">Minimum vector.</param>
@@ -716,8 +718,8 @@ namespace OpenTK.Mathematics
         /// <param name="result">The clamped vector.</param>
         public static void Clamp(in Vector2 vec, in Vector2 min, in Vector2 max, out Vector2 result)
         {
-            result.X = vec.X < min.X ? min.X : vec.X > max.X ? max.X : vec.X;
-            result.Y = vec.Y < min.Y ? min.Y : vec.Y > max.Y ? max.Y : vec.Y;
+            result.X = float.Min(float.Max(vec.X, min.X), max.X);
+            result.Y = float.Min(float.Max(vec.Y, min.Y), max.Y);
         }
 
         /// <summary>

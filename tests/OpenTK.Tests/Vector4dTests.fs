@@ -2,6 +2,7 @@ namespace OpenTK.Tests
 
 open Xunit
 open FsCheck.Xunit
+open System
 open OpenTK.Mathematics
 
 module Vector4d =
@@ -89,3 +90,84 @@ module Vector4d =
 
             Assert.Equal(r1, r2)
             Assert.Equal(r2, r3)
+
+    [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
+    module Clamping =
+        //
+        [<Property>]
+        let ``Clamping one vector between two other vectors clamps all components between corresponding components`` (a : Vector4d, b : Vector4d, w : Vector4d) =
+            let res = Vector4d.Clamp(w, a, b)
+
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+            let expZ = min (max w.Z a.Z) b.Z
+            let expW = min (max w.W a.W) b.W
+
+            Assert.Equal(expX, res.X)
+            Assert.Equal(expY, res.Y)
+            Assert.Equal(expZ, res.Z)
+            Assert.Equal(expW, res.W)
+
+        [<Property>]
+        let ``Clamping one vector between two other vectors by reference clamps all components between corresponding components`` (a : Vector4d, b : Vector4d, w : Vector4d) =
+            let res = Vector4d.Clamp(&w, &a, &b)
+
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+            let expZ = min (max w.Z a.Z) b.Z
+            let expW = min (max w.W a.W) b.W
+
+            Assert.Equal(expX, res.X)
+            Assert.Equal(expY, res.Y)
+            Assert.Equal(expZ, res.Z)
+            Assert.Equal(expW, res.W)
+
+        [<Fact>]
+        let ``Clamping propagates NaN from any argument`` () =
+            let nan = Vector4d(Double.NaN)
+            let zero = Vector4d.Zero
+            let one = Vector4d.One
+
+            let nanValue = Vector4d.Clamp(nan, zero, one)
+            let nanMin = Vector4d.Clamp(zero, nan, one)
+            let nanMax = Vector4d.Clamp(zero, zero, nan)
+
+            Assert.True(Double.IsNaN(nanValue.X))
+            Assert.True(Double.IsNaN(nanValue.Y))
+            Assert.True(Double.IsNaN(nanValue.Z))
+            Assert.True(Double.IsNaN(nanValue.W))
+
+            Assert.True(Double.IsNaN(nanMin.X))
+            Assert.True(Double.IsNaN(nanMin.Y))
+            Assert.True(Double.IsNaN(nanMin.Z))
+            Assert.True(Double.IsNaN(nanMin.W))
+
+            Assert.True(Double.IsNaN(nanMax.X))
+            Assert.True(Double.IsNaN(nanMax.Y))
+            Assert.True(Double.IsNaN(nanMax.Z))
+            Assert.True(Double.IsNaN(nanMax.W))
+
+        [<Fact>]
+        let ``Clamping by reference propagates NaN from any argument`` () =
+            let nan = Vector4d(Double.NaN)
+            let zero = Vector4d.Zero
+            let one = Vector4d.One
+
+            let nanValue = Vector4d.Clamp(&nan, &zero, &one)
+            let nanMin = Vector4d.Clamp(&zero, &nan, &one)
+            let nanMax = Vector4d.Clamp(&zero, &zero, &nan)
+
+            Assert.True(Double.IsNaN(nanValue.X))
+            Assert.True(Double.IsNaN(nanValue.Y))
+            Assert.True(Double.IsNaN(nanValue.Z))
+            Assert.True(Double.IsNaN(nanValue.W))
+
+            Assert.True(Double.IsNaN(nanMin.X))
+            Assert.True(Double.IsNaN(nanMin.Y))
+            Assert.True(Double.IsNaN(nanMin.Z))
+            Assert.True(Double.IsNaN(nanMin.W))
+
+            Assert.True(Double.IsNaN(nanMax.X))
+            Assert.True(Double.IsNaN(nanMax.Y))
+            Assert.True(Double.IsNaN(nanMax.Z))
+            Assert.True(Double.IsNaN(nanMax.W))

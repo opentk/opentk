@@ -31,8 +31,8 @@ module Vector2 =
         let ``Clamping one vector between two other vectors clamps all components between corresponding components`` (a : Vector2, b : Vector2, w : Vector2) =
             let res = Vector2.Clamp(w, a, b)
 
-            let expX = if w.X < a.X then a.X else if w.X > b.X then b.X else w.X
-            let expY = if w.Y < a.Y then a.Y else if w.Y > b.Y then b.Y else w.Y
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
 
             Assert.Equal(expX, res.X)
             Assert.Equal(expY, res.Y)
@@ -41,11 +41,49 @@ module Vector2 =
         let ``Clamping one vector between two other vectors by reference clamps all components`` (a : Vector2, b : Vector2, w : Vector2) =
             let res = Vector2.Clamp(&w, &a, &b)
 
-            let expX = if w.X < a.X then a.X else if w.X > b.X then b.X else w.X
-            let expY = if w.Y < a.Y then a.Y else if w.Y > b.Y then b.Y else w.Y
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
 
             Assert.Equal(expX, res.X)
             Assert.Equal(expY, res.Y)
+
+        [<Fact>]
+        let ``Clamping propagates NaN from any argument`` () =
+            let nan = Vector2(Single.NaN)
+            let zero = Vector2.Zero
+            let one = Vector2.One
+
+            let nanValue = Vector2.Clamp(nan, zero, one)
+            let nanMin = Vector2.Clamp(zero, nan, one)
+            let nanMax = Vector2.Clamp(zero, zero, nan)
+
+            Assert.True(Single.IsNaN(nanValue.X))
+            Assert.True(Single.IsNaN(nanValue.Y))
+
+            Assert.True(Single.IsNaN(nanMin.X))
+            Assert.True(Single.IsNaN(nanMin.Y))
+
+            Assert.True(Single.IsNaN(nanMax.X))
+            Assert.True(Single.IsNaN(nanMax.Y))
+
+        [<Fact>]
+        let ``Clamping by reference propagates NaN from any argument`` () =
+            let nan = Vector2(Single.NaN)
+            let zero = Vector2.Zero
+            let one = Vector2.One
+
+            let nanValue = Vector2.Clamp(&nan, &zero, &one)
+            let nanMin = Vector2.Clamp(&zero, &nan, &one)
+            let nanMax = Vector2.Clamp(&zero, &zero, &nan)
+
+            Assert.True(Single.IsNaN(nanValue.X))
+            Assert.True(Single.IsNaN(nanValue.Y))
+
+            Assert.True(Single.IsNaN(nanMin.X))
+            Assert.True(Single.IsNaN(nanMin.Y))
+
+            Assert.True(Single.IsNaN(nanMax.X))
+            Assert.True(Single.IsNaN(nanMax.Y))
 
     [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
     module Length =

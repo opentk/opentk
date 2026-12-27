@@ -780,6 +780,7 @@ namespace OpenTK.Mathematics
 
         /// <summary>
         /// Clamp a vector to the given minimum and maximum vectors.
+        /// Any NaN inputs are propagated.
         /// </summary>
         /// <param name="vec">Input vector.</param>
         /// <param name="min">Minimum vector.</param>
@@ -788,15 +789,16 @@ namespace OpenTK.Mathematics
         [Pure]
         public static Vector4 Clamp(Vector4 vec, Vector4 min, Vector4 max)
         {
-            vec.X = vec.X < min.X ? min.X : vec.X > max.X ? max.X : vec.X;
-            vec.Y = vec.Y < min.Y ? min.Y : vec.Y > max.Y ? max.Y : vec.Y;
-            vec.Z = vec.Z < min.Z ? min.Z : vec.Z > max.Z ? max.Z : vec.Z;
-            vec.W = vec.W < min.W ? min.W : vec.W > max.W ? max.W : vec.W;
+            vec.X = float.Min(float.Max(vec.X, min.X), max.X);
+            vec.Y = float.Min(float.Max(vec.Y, min.Y), max.Y);
+            vec.Z = float.Min(float.Max(vec.Z, min.Z), max.Z);
+            vec.W = float.Min(float.Max(vec.W, min.W), max.W);
             return vec;
         }
 
         /// <summary>
         /// Clamp a vector to the given minimum and maximum vectors.
+        /// Any NaN inputs are propagated.
         /// </summary>
         /// <param name="vec">Input vector.</param>
         /// <param name="min">Minimum vector.</param>
@@ -804,10 +806,10 @@ namespace OpenTK.Mathematics
         /// <param name="result">The clamped vector.</param>
         public static void Clamp(in Vector4 vec, in Vector4 min, in Vector4 max, out Vector4 result)
         {
-            result.X = vec.X < min.X ? min.X : vec.X > max.X ? max.X : vec.X;
-            result.Y = vec.Y < min.Y ? min.Y : vec.Y > max.Y ? max.Y : vec.Y;
-            result.Z = vec.Z < min.Z ? min.Z : vec.Z > max.Z ? max.Z : vec.Z;
-            result.W = vec.W < min.W ? min.W : vec.W > max.W ? max.W : vec.W;
+            result.X = float.Min(float.Max(vec.X, min.X), max.X);
+            result.Y = float.Min(float.Max(vec.Y, min.Y), max.Y);
+            result.Z = float.Min(float.Max(vec.Z, min.Z), max.Z);
+            result.W = float.Min(float.Max(vec.W, min.W), max.W);
         }
 
         /// <summary>

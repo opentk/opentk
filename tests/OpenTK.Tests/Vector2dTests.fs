@@ -2,6 +2,7 @@ namespace OpenTK.Tests
 
 open Xunit
 open FsCheck.Xunit
+open System
 open OpenTK.Mathematics
 
 module Vector2d =
@@ -93,3 +94,64 @@ module Vector2d =
 
             Assert.Equal(r1, r2)
             Assert.Equal(r2, r3)
+
+    [<Properties(Arbitrary = [| typeof<OpenTKGen> |])>]
+    module Clamping =
+        //
+        [<Property>]
+        let ``Clamping one vector between two other vectors clamps all components between corresponding components`` (a : Vector2d, b : Vector2d, w : Vector2d) =
+            let res = Vector2d.Clamp(w, a, b)
+
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+
+            Assert.Equal(expX, res.X)
+            Assert.Equal(expY, res.Y)
+
+        [<Property>]
+        let ``Clamping one vector between two other vectors by reference clamps all components between corresponding components`` (a : Vector2d, b : Vector2d, w : Vector2d) =
+            let res = Vector2d.Clamp(&w, &a, &b)
+
+            let expX = min (max w.X a.X) b.X
+            let expY = min (max w.Y a.Y) b.Y
+
+            Assert.Equal(expX, res.X)
+            Assert.Equal(expY, res.Y)
+
+        [<Fact>]
+        let ``Clamping propagates NaN from any argument`` () =
+            let nan = Vector2d(Double.NaN)
+            let zero = Vector2d.Zero
+            let one = Vector2d.One
+
+            let nanValue = Vector2d.Clamp(nan, zero, one)
+            let nanMin = Vector2d.Clamp(zero, nan, one)
+            let nanMax = Vector2d.Clamp(zero, zero, nan)
+
+            Assert.True(Double.IsNaN(nanValue.X))
+            Assert.True(Double.IsNaN(nanValue.Y))
+
+            Assert.True(Double.IsNaN(nanMin.X))
+            Assert.True(Double.IsNaN(nanMin.Y))
+
+            Assert.True(Double.IsNaN(nanMax.X))
+            Assert.True(Double.IsNaN(nanMax.Y))
+
+        [<Fact>]
+        let ``Clamping by reference propagates NaN from any argument`` () =
+            let nan = Vector2d(Double.NaN)
+            let zero = Vector2d.Zero
+            let one = Vector2d.One
+
+            let nanValue = Vector2d.Clamp(&nan, &zero, &one)
+            let nanMin = Vector2d.Clamp(&zero, &nan, &one)
+            let nanMax = Vector2d.Clamp(&zero, &zero, &nan)
+
+            Assert.True(Double.IsNaN(nanValue.X))
+            Assert.True(Double.IsNaN(nanValue.Y))
+
+            Assert.True(Double.IsNaN(nanMin.X))
+            Assert.True(Double.IsNaN(nanMin.Y))
+
+            Assert.True(Double.IsNaN(nanMax.X))
+            Assert.True(Double.IsNaN(nanMax.Y))

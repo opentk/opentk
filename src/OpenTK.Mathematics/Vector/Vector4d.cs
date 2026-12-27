@@ -775,6 +775,7 @@ namespace OpenTK.Mathematics
 
         /// <summary>
         /// Clamp a vector to the given minimum and maximum vectors.
+        /// Any NaN inputs are propagated.
         /// </summary>
         /// <param name="vec">Input vector.</param>
         /// <param name="min">Minimum vector.</param>
@@ -783,15 +784,16 @@ namespace OpenTK.Mathematics
         [Pure]
         public static Vector4d Clamp(Vector4d vec, Vector4d min, Vector4d max)
         {
-            vec.X = vec.X < min.X ? min.X : vec.X > max.X ? max.X : vec.X;
-            vec.Y = vec.Y < min.Y ? min.Y : vec.Y > max.Y ? max.Y : vec.Y;
-            vec.Z = vec.X < min.Z ? min.Z : vec.Z > max.Z ? max.Z : vec.Z;
-            vec.W = vec.Y < min.W ? min.W : vec.W > max.W ? max.W : vec.W;
+            vec.X = double.Min(double.Max(vec.X, min.X), max.X);
+            vec.Y = double.Min(double.Max(vec.Y, min.Y), max.Y);
+            vec.Z = double.Min(double.Max(vec.Z, min.Z), max.Z);
+            vec.W = double.Min(double.Max(vec.W, min.W), max.W);
             return vec;
         }
 
         /// <summary>
         /// Clamp a vector to the given minimum and maximum vectors.
+        /// Any NaN inputs are propagated.
         /// </summary>
         /// <param name="vec">Input vector.</param>
         /// <param name="min">Minimum vector.</param>
@@ -799,10 +801,10 @@ namespace OpenTK.Mathematics
         /// <param name="result">The clamped vector.</param>
         public static void Clamp(in Vector4d vec, in Vector4d min, in Vector4d max, out Vector4d result)
         {
-            result.X = vec.X < min.X ? min.X : vec.X > max.X ? max.X : vec.X;
-            result.Y = vec.Y < min.Y ? min.Y : vec.Y > max.Y ? max.Y : vec.Y;
-            result.Z = vec.X < min.Z ? min.Z : vec.Z > max.Z ? max.Z : vec.Z;
-            result.W = vec.Y < min.W ? min.W : vec.W > max.W ? max.W : vec.W;
+            result.X = double.Min(double.Max(vec.X, min.X), max.X);
+            result.Y = double.Min(double.Max(vec.Y, min.Y), max.Y);
+            result.Z = double.Min(double.Max(vec.Z, min.Z), max.Z);
+            result.W = double.Min(double.Max(vec.W, min.W), max.W);
         }
 
         /// <summary>
